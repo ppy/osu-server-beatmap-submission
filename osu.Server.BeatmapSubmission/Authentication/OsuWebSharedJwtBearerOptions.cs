@@ -48,20 +48,29 @@ namespace osu.Server.BeatmapSubmission.Authentication
 
                     using (var db = await DatabaseAccess.GetConnectionAsync())
                     {
+                        var logger = loggerFactory.CreateLogger(nameof(OsuWebSharedJwtBearerOptions));
+
                         // check expiry/revocation against database
-                        int? userId = await db.QueryFirstOrDefaultAsync<int?>("SELECT `user_id` FROM `oauth_access_tokens` WHERE `revoked` = false AND `expires_at` > now() AND `id` = @id",
+                        uint? userId = await db.QueryFirstOrDefaultAsync<uint?>("SELECT `user_id` FROM `oauth_access_tokens` WHERE `revoked` = false AND `expires_at` > now() AND `id` = @id",
                             new { id = jwtToken.Id });
 
-                        if (userId != null)
+                        if (userId == null)
                         {
-                            var identity = new ClaimsIdentity();
-                            identity.AddClaim(new Claim(AuthenticationExtensions.USER_ID_CLAIM_TYPE, userId.Value.ToString()));
-                            context.Principal!.AddIdentity(identity);
+                            logger.LogInformation("Failing authentication: Token revoked or expired");
+                            context.Fail("Token has expired or been revoked");
                             return;
                         }
 
-                        loggerFactory.CreateLogger(nameof(OsuWebSharedJwtBearerOptions)).LogInformation("Token revoked or expired");
-                        context.Fail("Token has expired or been revoked");
+                        if (await db.IsUserRestrictedAsync(userId.Value))
+                        {
+                            logger.LogInformation("Failing authentication: User {userId} is restricted", userId.Value);
+                            context.Fail("User is restricted");
+                            return;
+                        }
+
+                        var identity = new ClaimsIdentity();
+                        identity.AddClaim(new Claim(AuthenticationExtensions.USER_ID_CLAIM_TYPE, userId.Value.ToString()));
+                        context.Principal!.AddIdentity(identity);
                     }
                 },
             };
