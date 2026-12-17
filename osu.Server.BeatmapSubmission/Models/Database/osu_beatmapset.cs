@@ -21,6 +21,7 @@ namespace osu.Server.BeatmapSubmission.Models.Database
         public string artist { get; set; } = string.Empty;
 
         [MaxLength(80, ErrorMessage = "Artist cannot exceed 80 characters.")]
+        [BasicMultilingualPlane(ErrorMessage = "Artist contains disallowed characters.")]
         public string? artist_unicode { get; set; }
 
         [MaxLength(80, ErrorMessage = "Romanised title cannot exceed 80 characters.")]
@@ -28,15 +29,19 @@ namespace osu.Server.BeatmapSubmission.Models.Database
         public string title { get; set; } = string.Empty;
 
         [MaxLength(80, ErrorMessage = "Title cannot exceed 80 characters.")]
+        [BasicMultilingualPlane(ErrorMessage = "Title contains disallowed characters.")]
         public string? title_unicode { get; set; }
 
         [MaxLength(80, ErrorMessage = "Author username cannot exceed 80 characters.")]
+        [BasicMultilingualPlane(ErrorMessage = "Creator contains disallowed characters.")]
         public string creator { get; set; } = string.Empty;
 
         [MaxLength(200, ErrorMessage = "Source cannot exceed 200 characters.")]
+        [BasicMultilingualPlane(ErrorMessage = "Source contains disallowed characters.")]
         public string source { get; set; } = string.Empty;
 
         [MaxLength(1000, ErrorMessage = "Tags cannot exceed 1000 characters.")]
+        [BasicMultilingualPlane(ErrorMessage = "Tags contain disallowed characters.")]
         public string tags { get; set; } = string.Empty;
 
         public bool video { get; set; }
